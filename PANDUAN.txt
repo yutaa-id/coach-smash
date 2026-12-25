@@ -1,0 +1,7 @@
+CARA MENYEBARKAN COACH SMASH
+1. Ekstrak zip. Buka https://app.netlify.com/drop lalu seret foldernya (atau pakai GitHub Pages).
+2. Anda mendapat link HTTPS. Bagikan link itu.
+3. Di Android (Chrome): menu > Instal aplikasi. Di iPhone (Safari): Bagikan > Tambah ke Layar Utama.
+4. File APK: buka https://www.pwabuilder.com, tempel link, pilih Android.
+Catatan: index.html tidak bisa dijalankan penuh dengan klik dua kali; harus lewat HTTPS.
+Opsional: taruh pose_landmarker_lite.task di folder yang sama.
