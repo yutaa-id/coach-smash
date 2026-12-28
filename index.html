@@ -3,32 +3,88 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#fff">
 <title>SMASH</title>
 <style>
-:root{color-scheme:dark;--bg:#111214;--line:#2c2d31;--gold:#c9a96a;--ink:#ece9e2;--mut:#9b978e}
+:root{color-scheme:dark;--bg:#111214;--line:#2c2d31;--gold:#c9a96a;--ink:#ece9e2;--mut:#9b978e;--card:#17181b;--gold-soft:rgba(201,169,106,.14);--gold-glow:rgba(201,169,106,.35)}
+*{scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+::selection{background:var(--gold);color:#111214}
+html{scroll-behavior:smooth}
 body{margin:0 auto;max-width:640px;padding:32px 20px 48px;font:15px/1.7 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header h1,#intro h1,h2,h3{font-family:Georgia,serif;font-weight:400;letter-spacing:.04em}header h1{margin:0;color:var(--gold)}header p{margin:0;color:var(--mut)}
-.card,#res:not(:empty){border-top:1px solid var(--line);padding:20px 0;margin:20px 0 0}.card h2{margin:0 0 8px;font-size:1rem}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,var(--gold-soft),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(201,169,106,.08),transparent 60%)}
+header h1,#intro h1,h2,h3{font-family:Georgia,serif;font-weight:400;letter-spacing:.04em}
+header h1{margin:0;color:var(--gold);text-shadow:0 0 28px var(--gold-glow)}
+header p{margin:0;color:var(--mut)}
+.card,#res:not(:empty){border-top:1px solid var(--line);padding:20px 0;margin:20px 0 0}
+.card h2{margin:0 0 8px;font-size:1rem}
 button,input{font:inherit;padding:10px 18px;border-radius:4px;margin:4px 0;max-width:100%;box-sizing:border-box}
-input{background:transparent;color:var(--ink);border:1px solid var(--line)}input[type=url]{width:100%}
-button{background:transparent;color:var(--gold);border:1px solid var(--gold);cursor:pointer}button:disabled{opacity:.35}
+input{background:transparent;color:var(--ink);border:1px solid var(--line);transition:border-color .25s,box-shadow .25s}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+input[type=url]{width:100%}
+button{background:transparent;color:var(--gold);border:1px solid var(--gold);cursor:pointer;transition:transform .18s,box-shadow .25s,background .25s,color .25s,opacity .25s}
+button:hover:not(:disabled){background:var(--gold-soft);box-shadow:0 0 22px var(--gold-glow);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0) scale(.97)}
+button:disabled{opacity:.35;cursor:not-allowed}
 #go,#ytgo,#enter{background:var(--gold);color:#111214}
-video,canvas,iframe{width:100%;border:0;border-radius:4px}iframe{aspect-ratio:16/9}[hidden]{display:none!important}
-meter{width:100%;height:10px}#status,small{color:var(--mut)}
-#drop{border:1px dashed var(--line);padding:24px;text-align:center}
+#go:hover:not(:disabled),#ytgo:hover:not(:disabled),#enter:hover:not(:disabled){box-shadow:0 0 30px var(--gold-glow),0 6px 18px rgba(0,0,0,.4);background:#d8b878}
+video,canvas,iframe{width:100%;border:0;border-radius:4px}
+iframe{aspect-ratio:16/9}
+[hidden]{display:none!important}
+meter{width:100%;height:10px;border-radius:99px;overflow:hidden}
+meter::-webkit-meter-bar{background:var(--line);border-radius:99px}
+meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,var(--gold),#e6cf9a);border-radius:99px;transition:width .6s}
+#status,small{color:var(--mut)}
+#status{min-height:1.7em;transition:color .25s}
+#drop{border:1px dashed var(--line);padding:24px;text-align:center;border-radius:10px;transition:border-color .25s,background .25s,box-shadow .25s}
+#drop:hover{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 26px var(--gold-glow)}
 #frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
+#frames canvas{border-radius:6px;border:1px solid var(--line);animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 footer{border-top:1px solid var(--line);margin-top:32px;padding-top:12px}
-#intro{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:var(--bg)}
-#intro h1{font-size:2.6rem;margin:0;color:var(--gold)}#intro p{color:var(--mut);max-width:24em}
-nav{display:flex;border-bottom:1px solid var(--line);margin-bottom:16px}nav button{flex:1;border:0;border-radius:0;color:var(--mut)}nav button.on{color:var(--gold);border-bottom:2px solid var(--gold)}
+#intro{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:radial-gradient(600px 400px at 50% 30%,#1c1d21,var(--bg) 70%);transition:opacity .45s ease,visibility .45s}
+#intro[hidden]{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
+#intro h1{font-size:2.6rem;margin:0;color:var(--gold);text-shadow:0 0 40px var(--gold-glow);animation:rise .7s ease both}
+#intro p{color:var(--mut);max-width:24em;animation:rise .7s .12s ease both}
+#intro button{animation:rise .7s .24s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+nav{display:flex;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav button{flex:1;border:0;border-radius:0;color:var(--mut);position:relative}
+nav button.on{color:var(--gold);border-bottom:2px solid var(--gold)}
 body{padding-bottom:96px}
-nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:600px;margin:0 auto;z-index:5;background:#17181b;border:1px solid var(--line);border-radius:99px;padding:6px;gap:4px}
-nav button,nav button.on{border:0;border-radius:99px;margin:0;padding:8px 4px}nav button.on{background:var(--gold);color:#111214}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:600px;margin:0 auto;z-index:5;background:#17181b;border:1px solid var(--line);border-radius:99px;padding:6px;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+nav button,nav button.on{border:0;border-radius:99px;margin:0;padding:8px 4px}
+nav button.on{background:var(--gold);color:#111214;box-shadow:0 0 22px var(--gold-glow)}
 header{text-align:center}
-.card,#res:not(:empty),#t-k p,#t-l li,#hist li{background:#17181b;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;margin:12px 0}
+.card,#res:not(:empty),#t-k p,#t-l li,#hist li{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;margin:12px 0;transition:transform .2s,box-shadow .3s,border-color .3s}
+.card:hover,#res:not(:empty):hover{box-shadow:0 8px 28px rgba(0,0,0,.35);border-color:var(--gold)}
 #t-l ul,#hist{list-style:none;padding:0}
 body{max-width:960px;padding:0 16px 40px}
-nav{position:sticky;top:0;left:auto;right:auto;bottom:auto;max-width:none;margin:0 -16px 16px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);align-items:center;flex-wrap:wrap}
-nav b{font-family:Georgia,serif;color:var(--gold);margin-right:auto;font-size:1.2rem}nav button{flex:0 0 auto;border-radius:4px!important;padding:6px 10px}
-header{display:none}#t-k .card p{background:none;border:0;padding:0}#t-b .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}#t-b .grid .card{margin:0}
+nav{position:sticky;top:0;left:auto;right:auto;bottom:auto;max-width:none;margin:0 -16px 16px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:rgba(17,18,20,.85);backdrop-filter:blur(12px);align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+nav b{font-family:Georgia,serif;color:var(--gold);margin-right:auto;font-size:1.2rem;letter-spacing:.12em;text-shadow:0 0 24px var(--gold-glow)}
+nav button{flex:0 0 auto;border-radius:4px!important;padding:6px 10px}
+header{display:none}
+#t-k .card p{background:none;border:0;padding:0}
+#t-b .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+#t-b .grid .card{margin:0}
+#t-b .card{position:relative;overflow:hidden}
+#t-b .card::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,var(--gold-soft) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
+#t-b .card:hover::after{transform:translateX(120%)}
+#t-b .card a{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .25s}
+#t-b .card a:hover{border-color:var(--gold)}
+details.card summary{cursor:pointer;color:var(--gold);font-family:Georgia,serif;letter-spacing:.04em;list-style:none;display:flex;align-items:center;gap:8px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::before{content:"▸";color:var(--gold);transition:transform .25s}
+details.card[open] summary::before{transform:rotate(90deg)}
+details.card[open]{box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#t-r .card[data-l]{transition:border-color .3s,box-shadow .3s,transform .3s}
+#t-r .card[data-l]:hover{transform:translateY(-2px)}
+#res h2{color:var(--gold)}
+#res h3{margin:18px 0 6px;color:var(--gold);font-size:1.02rem}
+#res meter{display:block;margin:6px 0 8px}
+#res ol{padding-left:1.2em}
+#res li{margin:6px 0;padding:8px 12px;background:var(--gold-soft);border-left:2px solid var(--gold);border-radius:6px;animation:rise .4s ease both}
+#copy,#wa{transition:transform .18s,box-shadow .25s}
+#copy:hover,#wa:hover{box-shadow:0 0 22px var(--gold-glow)}
+footer button{margin-right:6px}
+a{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="intro"><h1>SMASH</h1><p>Analisis teknik badminton dari gerak tubuhmu.</p><button id="enter">Mulai</button></div>
 <nav><b>SMASH</b><button data-t="b" class="on">Beranda</button><button data-t="a">Analisis</button><button data-t="r">Latihan</button><button data-t="k">Teknik</button></nav>
@@ -111,104 +167,4 @@ function report(list){
     if(v>4){if(m.t-last>.5)swings++;last=m.t}
   }
   const knee=avg(ms.map(m=>m.knee).filter(v=>v!=null)),lean=avg(ms.map(m=>m.lean)),elbow=avg(ms.map(m=>m.elbow).filter(v=>v!=null)),step=avg(steps)??0;
-  const grade=(v,l)=>5-l.filter(x=>v>x).length;
-  const rows=[];
-  if(knee!=null)rows.push(["Kuda-kuda",grade(knee,[135,150,162,172]),`Sudut lutut ${Math.round(knee)}°.`,"Shadow footwork dengan lutut ditekuk, 3 × 1 menit."]);
-  rows.push(["Keseimbangan",grade(lean,[8,13,19,26]),`Badan condong ${Math.round(lean)}°.`,"Lunge depan dan samping, tahan 2 detik, 3 × 10 per sisi."]);
-  rows.push(["Footwork",step>=.8?5:step>=.5?4:step>=.25?3:2,`Perpindahan ${step.toFixed(2)} panjang badan/detik.`,"Footwork 6 titik, 4 × 30 detik."]);
-  if(elbow!=null)rows.push(["Pukulan overhead",elbow>=155?5:elbow>=140?4:elbow>=120?3:2,`Sudut siku ${Math.round(elbow)}°.`,"Shadow smash dengan lengan terentang, 3 × 15."]);
-  const mean=avg(rows.map(r=>r[1])),weak=[...rows].sort((a,b)=>a[1]-b[1])[0];
-  const level=mean<2.6?"Pemula":mean<3.8?"Menengah":"Mahir";
-  $("res").innerHTML=`<h2>Level: ${level} (${mean.toFixed(1)}/5)</h2>`+rows.map(r=>`<p><b>${r[0]} ${r[1]}/5</b><br><meter max="5" value="${r[1]}"></meter><br>${r[2]} ${NOTES[r[0]][r[1]>=4?0:r[1]>=3?1:2]}</p>`).join("")+
-   `<p>Sekitar ${swings} ayunan cepat. Kecepatan tangan tertinggi ${top.toFixed(1)} panjang badan/detik.</p><h3>Latihan prioritas: ${weak[0]}</h3><p>${weak[3]}</p><h3>Program 4 minggu (${level})</h3><ol>${PLANS[level].map(x=>`<li>Minggu ini: ${x}</li>`.replace("Minggu ini: ","")).join("")}</ol><p><small>Setiap nomor adalah satu minggu. Perkiraan dari sudut tubuh, bukan penilaian pelatih. Terbaca ${Math.round(ms.length/list.length*100)}% frame.</small></p>`;
-  $("copy").hidden=$("wa").hidden=false;save(level);say("Selesai.");
-}
-let busy=false;
-function mark(l){for(const c of document.querySelectorAll("[data-l]"))c.style.borderColor=c.dataset.l===l?"var(--gold)":""}
-function save(l){try{localStorage.setItem("smash-level",l)}catch{}mark(l)}
-try{mark(localStorage.getItem("smash-level"))}catch{}
-for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{for(const x of document.querySelectorAll("nav button")){x.classList.toggle("on",x===b);$("t-"+x.dataset.t).hidden=x!==b}};
-let stream=null;
-$("stop").onclick=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null};
-$("cam").onclick=async()=>{
-  if(busy)return;busy=true;$("cam").disabled=true;
-  try{
-    say("Menyiapkan kamera…");await loadModel();
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:640}}});
-    const v=document.createElement("video");v.muted=v.playsInline=true;v.srcObject=stream;await v.play();
-    view.hidden=false;video.hidden=true;$("res").textContent=$("frames").textContent="";$("stop").disabled=false;
-    const list=[],start=performance.now();
-    while(stream&&list.length<3000){
-      const m=read(v,v.videoWidth,v.videoHeight,(performance.now()-start)/1000);list.push(m);
-      say(m?.knee!=null?`Merekam. Sudut lutut ${Math.round(m.knee)}°`:"Mundur sampai seluruh tubuh terlihat");
-      await new Promise(r=>setTimeout(r,60));
-    }
-    report(list);
-  }catch(e){say("Kamera gagal: "+e.message)}
-  stream?.getTracks().forEach(t=>t.stop());stream=null;busy=false;$("cam").disabled=false;$("stop").disabled=true;
-};
-function use(src){video.crossOrigin="anonymous";video.src=src;video.hidden=false;$("go").disabled=true;say("Memuat video…")}
-video.onloadedmetadata=()=>{$("go").disabled=false;say("Video siap dianalisis.")};
-video.onerror=()=>say("Video tidak bisa dimuat. Pakai link langsung ke file, atau unduh lalu pilih filenya.");
-$("file").onchange=e=>e.target.files[0]&&use(URL.createObjectURL(e.target.files[0]));
-$("load").onclick=()=>{
-  const u=$("url").value.trim()
-    .replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//,"https://raw.githubusercontent.com/$1/")
-    .replace(/^https:\/\/(www\.)?dropbox\.com\//,"https://dl.dropboxusercontent.com/");
-  if(!/^https:\/\//.test(u))return say("Tempel link yang diawali https://");
-  const id=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
-  if(id){$("yt").innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;$("ytbox").hidden=false;video.hidden=true;$("go").disabled=true;return say("Video YouTube siap. Tekan tombol analisis di bawah.")}
-  if(/instagram|tiktok|facebook|drive\.google/.test(u))return say("Link ini tidak bisa dibaca browser. Unduh videonya lalu pilih filenya.");
-  use(u);
-};
-$("go").onclick=async()=>{
-  if(busy)return;busy=true;$("go").disabled=true;video.pause();
-  try{
-    say("Memuat model…");await loadModel();view.hidden=false;$("res").textContent=$("frames").textContent="";$("copy").hidden=$("wa").hidden=true;
-    const d=video.duration,n=Math.round(Math.min(450,Math.max(24,d*10))),list=[];
-    const w=640,h=Math.round(w*video.videoHeight/video.videoWidth);
-    for(let i=0;i<n;i++){
-      await new Promise((res,rej)=>{const timer=setTimeout(()=>rej(new Error("video tidak bisa dibaca")),8000);video.onseeked=()=>{clearTimeout(timer);res()};video.currentTime=d*(i+.5)/n});
-      list.push(read(video,w,h,video.currentTime));if(i%Math.ceil(n/24)===0)thumb();say(`Menganalisis ${i+1}/${n}`);
-    }
-    report(list);
-  }catch(e){say("Gagal: "+e.message)}
-  busy=false;$("go").disabled=false;
-};
-const drop=$("drop");
-drop.ondragover=e=>e.preventDefault();
-drop.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];f?.type.startsWith("video/")?use(URL.createObjectURL(f)):say("File harus berupa video.")};
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("res").innerText);say("Teks disalin.")}catch{say("Gagal menyalin.")}};
-$("enter").onclick=()=>$("intro").hidden=true;
-let tab=null;
-$("ytgo").onclick=async()=>{
-  if(tab){tab.getTracks().forEach(t=>t.stop());tab=null;return}
-  if(busy)return;
-  if(!navigator.mediaDevices?.getDisplayMedia)return say("HP tidak mendukung analisis YouTube. Pakai laptop, atau pilih file video milikmu.");
-  busy=true;
-  try{
-    tab=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false,preferCurrentTab:true});
-    if(tab.getVideoTracks()[0].getSettings().displaySurface!=="browser")throw new Error("pilih tab ini, bukan layar atau jendela");
-    say("Memuat model…");await loadModel();
-    const v=document.createElement("video");v.muted=true;v.srcObject=tab;await v.play();
-    view.hidden=false;$("res").textContent=$("frames").textContent="";$("copy").hidden=$("wa").hidden=true;$("ytgo").textContent="Selesai dan lihat hasil";
-    $("ytbox").scrollIntoView();
-    const crop=document.createElement("canvas"),list=[],start=performance.now();
-    while(tab&&tab.active&&list.length<3000){
-      const r=$("yt").firstChild.getBoundingClientRect(),k=v.videoWidth/innerWidth;
-      crop.width=640;crop.height=360;crop.getContext("2d").drawImage(v,r.left*k,r.top*k,r.width*k,r.height*k,0,0,640,360);
-      list.push(read(crop,640,360,(performance.now()-start)/1000));
-      say(`Menganalisis ${Math.floor((performance.now()-start)/1000)} detik`);
-      await new Promise(f=>setTimeout(f,80));
-    }
-    report(list);
-  }catch(e){say("Analisis YouTube gagal: "+e.message)}
-  tab?.getTracks().forEach(t=>t.stop());tab=null;busy=false;$("ytgo").textContent="Analisis video YouTube";
-};
-$("wa").onclick=()=>open("https://wa.me/?text="+encodeURIComponent("Hasil SMASH\n"+$("res").innerText.slice(0,1500)),"_blank");
-let ask;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
-$("install").onclick=()=>ask?ask.prompt():say("Buka menu browser, pilih Instal aplikasi atau Tambahkan ke layar utama.");
-$("share").onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:"SMASH",url});else{await navigator.clipboard.writeText(url);say("Link disalin.")}}catch{}};
-navigator.serviceWorker?.register("sw.js").catch(console.warn);
-const q=new URLSearchParams(location.search).get("video");if(q){$("url").value=q;$("load").click()}
-</script></body></html>
+  const grade=(v,l)=>5-l.filter(x=>v>x).length
