@@ -164,20 +164,25 @@ function read(source,w,h,t){
   return{t,hip,torso,knee:knees.length?Math.min(...knees):null,
     lean:Math.abs(Math.atan2(sh.x-hip.x,hip.y-sh.y))*180/Math.PI,
     elbow:over.length?Math.max(...over):null,
+    arm:[[11,13,15],[12,14,16]].map(k=>k.every(i=>ok(p[i]))?angle(p[k[0]],p[k[1]],p[k[2]]):null),
+    up:[15,16].map(i=>ok(p[i])&&ok(p[0])&&p[i].y<p[0].y),
     hands:[15,16].map(i=>ok(p[i])?{x:p[i].x-hip.x,y:p[i].y-hip.y}:null)};
 }
 function report(list){
   const ms=list.filter(Boolean);
   if(ms.length<6)return say("Pose jarang terbaca. Pastikan seluruh tubuh satu pemain terlihat dan kamera diam.");
   const size=avg(ms.map(m=>m.torso)),steps=[];
-  let swings=0,last=-1,top=0;
+  let swings=0,last=-1,top=0;const ev=[];
   for(let i=1;i<list.length;i++){
     const m=list[i],q=list[i-1];if(!m||!q)continue;
     const dt=m.t-q.t;if(dt<=0||dt>.6)continue;
     steps.push(dist(m.hip,q.hip)/size/dt);
     const v=Math.max(0,...m.hands.map((h,k)=>h&&q.hands[k]?dist(h,q.hands[k])/size/dt:0));
     top=Math.max(top,v);
-    if(v>4){if(m.t-last>.5)swings++;last=m.t}
+    if(v>4){
+      const sp=m.hands.map((h,k)=>h&&q.hands[k]?dist(h,q.hands[k])/size/dt:0),k=sp[1]>sp[0]?1:0;
+      if(m.t-last>.5){swings++;ev.push({m,v,k})}else if(v>ev[ev.length-1].v)ev[ev.length-1]={m,v,k};
+      last=m.t}
   }
   const knee=avg(ms.map(m=>m.knee).filter(v=>v!=null)),lean=avg(ms.map(m=>m.lean)),elbow=avg(ms.map(m=>m.elbow).filter(v=>v!=null)),step=avg(steps)??0;
   const grade=(v,l)=>5-l.filter(x=>v>x).length;
@@ -190,11 +195,24 @@ function report(list){
   const level=mean<2.6?"Pemula":mean<3.8?"Menengah":"Mahir";
   let hCm=170;try{hCm=parseFloat(localStorage.getItem("smash-height"))||170}catch{}
   const smashKmh=top*(hCm/100)*0.30*3.6*2.2;
+  const gerak=ev.map((e,i)=>{
+    const {m,k}=e,w=ms.filter(x=>Math.abs(x.t-m.t)<=.4);
+    const siku=w.map(x=>x.arm[k]).filter(v=>v!=null),lutut=w.map(x=>x.knee).filter(v=>v!=null);
+    const atas=w.some(x=>x.up[k]),h=m.hands[k];
+    const jenis=atas?"Pukulan atas (overhead)":h&&h.y>0?"Pukulan bawah":"Pukulan samping/drive";
+    const a=siku.length?Math.round(Math.max(...siku)):null,l=lutut.length?Math.round(Math.min(...lutut)):null;
+    const c=[];
+    if(atas&&a!=null)c.push(a>=150?"Lengan terentang baik.":"Luruskan lengan lebih tinggi saat kontak.");
+    if(l!=null)c.push(l<=150?"Lutut sudah menekuk.":"Tekuk lutut lebih dalam.");
+    if(m.lean>20)c.push("Badan terlalu condong.");
+    return `<li data-d="${m.t}"><b>${i+1}. ${jenis}</b> · detik ${m.t.toFixed(1)}<br>Siku ${a??"-"}° · Lutut ${l??"-"}° · Condong ${Math.round(m.lean)}°<br>${c.join(" ")}</li>`;
+  }).join("");
   $("res").innerHTML=`<h2>Level: ${level} (${mean.toFixed(1)}/5)</h2>`+rows.map(r=>`<p><b>${r[0]} ${r[1]}/5</b><br><meter max="5" value="${r[1]}"></meter><br>${r[2]} ${NOTES[r[0]][r[1]>=4?0:r[1]>=3?1:2]}</p>`).join("")+
-   `<p>Sekitar ${swings} ayunan cepat. Kecepatan tangan tertinggi ${top.toFixed(1)} panjang badan/detik.</p><h3>Estimasi kecepatan smash</h3><p><b>~${Math.round(smashKmh)} km/jam</b> <small>(sangat kasar, dari kecepatan tangan; tinggi badan ${hCm} cm)</small></p><h3>Latihan prioritas: ${weak[0]}</h3><p>${weak[3]}</p><h3>Program 4 minggu (${level})</h3><ol>${PLANS[level].map(x=>`<li>${x}</li>`).join("")}</ol><p><small>Setiap nomor adalah satu minggu. Perkiraan dari sudut tubuh, bukan penilaian pelatih. Terbaca ${Math.round(ms.length/list.length*100)}% frame.</small></p>`;
+   `<p>Sekitar ${swings} ayunan cepat. Kecepatan tangan tertinggi ${top.toFixed(1)} panjang badan/detik.</p><h3>Hasil per gerakan</h3>${gerak?`<ul style="list-style:none;padding:0">${gerak}</ul><p><small>Ketuk gerakan untuk melompat ke detiknya (hanya video dari file). Jenis pukulan hanya perkiraan dari posisi tangan.</small></p>`:"<p>Belum ada ayunan cepat yang terdeteksi.</p>"}<h3>Estimasi kecepatan smash</h3><p><b>~${Math.round(smashKmh)} km/jam</b> <small>(sangat kasar, dari kecepatan tangan; tinggi badan ${hCm} cm)</small></p><h3>Latihan prioritas: ${weak[0]}</h3><p>${weak[3]}</p><h3>Program 4 minggu (${level})</h3><ol>${PLANS[level].map(x=>`<li>${x}</li>`).join("")}</ol><p><small>Setiap nomor adalah satu minggu. Perkiraan dari sudut tubuh, bukan penilaian pelatih. Terbaca ${Math.round(ms.length/list.length*100)}% frame.</small></p>`;
   $("copy").hidden=$("wa").hidden=false;save(level);say("Selesai.");
 }
 let busy=false;
+$("res").onclick=e=>{const li=e.target.closest("[data-d]");if(li&&!video.hidden){video.currentTime=+li.dataset.d;video.scrollIntoView({block:"center"})}};
 const clear=()=>{$("res").textContent=$("frames").textContent="";$("copy").hidden=$("wa").hidden=true};
 function mark(l){for(const c of document.querySelectorAll("[data-l]"))c.style.borderColor=c.dataset.l===l?"var(--gold)":""}
 function save(l){try{localStorage.setItem("smash-level",l)}catch{}mark(l)}
