@@ -323,6 +323,8 @@ $("ytgo").onclick=async()=>{
       const th=Math.round(640*r.height/r.width);if(crop.height!==th)crop.height=th;
       crop.getContext("2d").drawImage(v,r.left*k,r.top*k,r.width*k,r.height*k,0,0,640,th);
       list.push(read(crop,640,th,(performance.now()-start)/1000));
+      // satu gambar tiap 2 detik selama pose terbaca, paling banyak 24
+      {const m=list[list.length-1];if(m&&$("frames").children.length<24&&m.t>=$("frames").children.length*2)thumb()}
       $("ytgo").textContent=`Selesai dan lihat hasil (${Math.floor((performance.now()-start)/1000)} dtk, pose terbaca ${list.filter(Boolean).length})`;
       await sleep(80);
     }
