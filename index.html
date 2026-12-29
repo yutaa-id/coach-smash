@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14100c">
+<title>SMASH</title>
+<style>
+:root{color-scheme:dark;--bg:#14100c;--bg2:#211a13;--line:#3a2f24;--gold:#f59e0b;--gold2:#fb923c;--ink:#f5eee6;--mut:#a89a8a;--card:#211a13;--gold-soft:rgba(245,158,11,.15);--gold-glow:rgba(245,158,11,.4);--accent:#f43f5e;--ok:#34d399}
+*{scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+::selection{background:var(--gold);color:#14100c}
+html{scroll-behavior:smooth}
+body{margin:0 auto;max-width:640px;padding:32px 20px 48px;font:15px/1.7 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,rgba(245,158,11,.2),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(251,146,60,.16),transparent 60%),radial-gradient(600px 400px at 50% 50%,rgba(244,63,94,.07),transparent 70%)}
+header h1,#intro h1,h2,h3{font-family:Georgia,serif;font-weight:400;letter-spacing:.04em}
+header h1{margin:0;color:var(--gold);text-shadow:0 0 28px var(--gold-glow)}
+header p{margin:0;color:var(--mut)}
+.card,#res:not(:empty){border-top:1px solid var(--line);padding:20px 0;margin:20px 0 0}
+.card h2{margin:0 0 8px;font-size:1rem}
+button,input{font:inherit;padding:10px 18px;border-radius:999px;margin:4px 0;max-width:100%;box-sizing:border-box}
+input{background:rgba(33,26,19,.65);color:var(--ink);border:1px solid var(--line);transition:border-color .25s,box-shadow .25s,background .25s;border-radius:12px}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);background:rgba(33,26,19,.95)}
+input[type=url]{width:100%}
+button{background:transparent;color:var(--gold);border:1px solid var(--gold);cursor:pointer;transition:transform .18s,box-shadow .25s,background .25s,color .25s,opacity .25s}
+button:hover:not(:disabled){background:var(--gold-soft);box-shadow:0 0 22px var(--gold-glow);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0) scale(.97)}
+button:disabled{opacity:.35;cursor:not-allowed}
+#go,#ytgo,#enter{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#14100c;border:0;font-weight:600}
+#go:hover:not(:disabled),#ytgo:hover:not(:disabled),#enter:hover:not(:disabled){box-shadow:0 0 30px var(--gold-glow),0 6px 18px rgba(0,0,0,.4);filter:brightness(1.08)}
+video,canvas,iframe{width:100%;border:0;border-radius:12px}
+iframe{aspect-ratio:16/9}
+[hidden]{display:none!important}
+meter{width:100%;height:10px;border-radius:99px;overflow:hidden}
+meter::-webkit-meter-bar{background:var(--line);border-radius:99px}
+meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:99px;transition:width .6s}
+#status,small{color:var(--mut)}
+#status{min-height:1.7em;transition:color .25s}
+#drop{border:1px dashed var(--line);padding:24px;text-align:center;border-radius:16px;transition:border-color .25s,background .25s,box-shadow .25s;background:rgba(33,26,19,.45)}
+#drop:hover{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 26px var(--gold-glow)}
+#frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
+#frames canvas{border-radius:8px;border:1px solid var(--line);animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-top:12px}
+#intro{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:radial-gradient(700px 500px at 50% 30%,#211a13,#14100c 70%);transition:opacity .45s ease,visibility .45s}
+#intro[hidden]{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
+#intro h1{font-size:2.6rem;margin:0;color:var(--gold);text-shadow:0 0 40px var(--gold-glow);animation:rise .7s ease both}
+#intro p{color:var(--mut);max-width:24em;animation:rise .7s .12s ease both}
+#intro button{animation:rise .7s .24s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+nav{display:flex;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav button{flex:1;border:0;border-radius:0;color:var(--mut);position:relative}
+nav button.on{color:var(--gold);border-bottom:2px solid var(--gold)}
+body{padding-bottom:96px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:600px;margin:0 auto;z-index:5;background:rgba(33,26,19,.88);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;padding:6px;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+nav button,nav button.on{border:0;border-radius:99px;margin:0;padding:8px 4px}
+nav button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#14100c;box-shadow:0 0 22px var(--gold-glow)}
+header{text-align:center}
+.card,#res:not(:empty),#t-k p,#t-l li,#hist li{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:16px;padding:14px 16px;margin:12px 0;transition:transform .2s,box-shadow .3s,border-color .3s}
+.card:hover,#res:not(:empty):hover{box-shadow:0 8px 28px rgba(0,0,0,.35);border-color:var(--gold)}
+#t-l ul,#hist{list-style:none;padding:0}
+body{max-width:960px;padding:0 16px 40px}
+nav{position:sticky;top:0;left:auto;right:auto;bottom:auto;max-width:none;margin:0 -16px 16px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:rgba(20,16,12,.88);backdrop-filter:blur(12px);align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+nav b{font-family:Georgia,serif;color:var(--gold);margin-right:auto;font-size:1.2rem;letter-spacing:.12em;text-shadow:0 0 24px var(--gold-glow)}
+nav button{flex:0 0 auto;border-radius:999px!important;padding:6px 12px}
+header{display:none}
+#t-k .card p{background:none;border:0;padding:0}
+#t-b .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+#t-b .grid .card{margin:0}
+#t-b .card{position:relative;overflow:hidden}
+#t-b .card::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,var(--gold-soft) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
+#t-b .card:hover::after{transform:translateX(120%)}
+#t-b .card a{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .25s}
+#t-b .card a:hover{border-color:var(--gold)}
+details.card summary{cursor:pointer;color:var(--gold);font-family:Georgia,serif;letter-spacing:.04em;list-style:none;display:flex;align-items:center;gap:8px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::before{content:"▸";color:var(--gold);transition:transform .25s}
+details.card[open] summary::before{transform:rotate(90deg)}
+details.card[open]{box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#t-r .card[data-l]{transition:border-color .3s,box-shadow .3s,transform .3s}
+#t-r .card[data-l]:hover{transform:translateY(-2px)}
+#res h2{color:var(--gold)}
+#res h3{margin:18px 0 6px;color:var(--gold);font-size:1.02rem}
+#res meter{display:block;margin:6px 0 8px}
+#res ol{padding-left:1.2em}
+#res li{margin:6px 0;padding:8px 12px;background:var(--gold-soft);border-left:2px solid var(--gold);border-radius:10px;animation:rise .4s ease both}
+#copy,#wa{transition:transform .18s,box-shadow .25s}
+#copy:hover,#wa:hover{box-shadow:0 0 22px var(--gold-glow)}
+footer button{margin-right:6px}
+a{color:var(--gold)}
+#speedbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#speedbox label{flex:1 1 160px;color:var(--mut);font-size:.9rem}
+#speedbox input{width:110px;flex:0 0 auto}
+body.rekam{overflow:hidden}
+.rekam #yt{position:fixed;top:0;left:0;right:50%;bottom:72px;z-index:20;background:#000}
+.rekam #view{position:fixed;top:0;left:50%;width:50%;height:calc(100% - 72px);object-fit:contain;border-radius:0;z-index:20;background:#000}
+.rekam::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72px;background:#14100c;z-index:20}
+.rekam #yt iframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.rekam #ytgo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%)!important;z-index:21;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="intro"><h1>SMASH</h1><p>Analisis teknik badminton dari gerak tubuhmu.</p><button id="enter">Mulai</button></div>
+<nav><b>SMASH</b><button data-t="b" class="on">Beranda</button><button data-t="a">Analisis</button><button data-t="r">Latihan</button><button data-t="k">Teknik</button></nav>
+<header><h1>SMASH</h1><p>Analisis gerak badminton. Video tidak dikirim ke server.</p></header>
+<main id="t-a" hidden><details class="card"><summary>Cara merekam agar hasil akurat</summary><ul><li>Satu pemain, seluruh badan terlihat.</li><li>HP diam, setinggi pinggang, dari samping atau serong depan.</li><li>Tempat terang, durasi 20–40 detik.</li></ul></details><div class="card"><h2>Video dari perangkat atau link</h2>
+<div id="drop">Seret video ke sini, atau pilih:<br><input type="file" id="file" accept="video/*"></div>
+<input type="url" id="url" placeholder="Link YouTube atau file video (.mp4)">
+<button id="load">Muat link</button> <button id="go" disabled>Analisis video</button>
+</div>
+<p id="status" role="status"></p>
+<div id="ytbox" class="card" hidden><div id="yt"></div><button id="ytgo">Analisis video YouTube</button><p><small>Khusus Chrome atau Edge di laptop. Saat diminta, pilih <b>tab ini</b>. Putar videonya, lalu tekan tombol lagi untuk selesai.</small></p></div>
+<canvas id="view" hidden></canvas><video id="vid" controls playsinline muted hidden></video>
+<div id="frames"></div><section id="res"></section>
+<button id="copy" hidden>Salin teks</button> <button id="wa" hidden>Kirim ke WhatsApp</button>
+</main>
+<main id="t-k" hidden><h2>Panduan teknik</h2><details class="card" open><summary>Grip dan sikap (3)</summary><p><b>Grip forehand</b><br>Pegang seperti berjabat tangan, jari rileks, V ibu jari dan telunjuk di sisi gagang.</p><p><b>Grip backhand</b><br>Ibu jari menempel di sisi lebar gagang untuk mendorong raket.</p><p><b>Sikap siap</b><br>Lutut ditekuk, berat di ujung kaki, raket di depan dada.</p></details><details class="card"><summary>Servis (4)</summary><p><b>Servis pendek</b><br>Dorong halus agar kok melewati tipis di atas net.</p><p><b>Servis panjang</b><br>Ayunan penuh dari bawah, kok jatuh dekat garis belakang.</p><p><b>Servis flick</b><br>Tampak seperti servis pendek, lalu dijentik ke belakang lawan.</p><p><b>Servis drive</b><br>Cepat dan datar ke arah badan; kontak harus di bawah batas tinggi servis.</p></details><details class="card"><summary>Pukulan belakang (6)</summary><p><b>Clear</b><br>Pukul di titik tertinggi sampai belakang lapangan lawan.</p><p><b>Lob serang</b><br>Lebih datar dan cepat daripada clear, untuk mendesak lawan.</p><p><b>Drop shot</b><br>Ayunan mirip smash, diperlambat saat kontak agar jatuh dekat net.</p><p><b>Smash</b><br>Putar pinggul dan bahu, pukul di depan atas kepala, arahkan menukik.</p><p><b>Jump smash</b><br>Lompat lalu pukul di titik tertinggi, mendarat seimbang.</p><p><b>Backhand overhead</b><br>Punggung menghadap net, jentikkan lengan bawah dengan ibu jari sebagai tumpuan.</p></details><details class="card"><summary>Tengah lapangan (2)</summary><p><b>Drive</b><br>Pukulan datar cepat di depan badan dengan ayunan pendek.</p><p><b>Bertahan dari smash</b><br>Raket di depan, ayunan pendek, arahkan ke net atau belakang.</p></details><details class="card"><summary>Depan net (4)</summary><p><b>Netting</b><br>Sentuh tipis di dekat bibir net agar kok bergulir turun.</p><p><b>Net kill</b><br>Tepuk kok yang tanggung di atas net dengan gerak pendek tanpa mengenai net.</p><p><b>Underhand lob</b><br>Lunge ke depan, angkat kok tinggi ke belakang.</p><p><b>Cross net</b><br>Belokkan sudut raket agar kok menyilang tipis.</p></details><details class="card"><summary>Footwork (4)</summary><p><b>Split step</b><br>Lompatan kecil tepat saat lawan memukul.</p><p><b>Chasse</b><br>Langkah geser, satu kaki menyusul tanpa menyilang.</p><p><b>Lunge</b><br>Langkah panjang, tumit dulu, lutut searah jari kaki.</p><p><b>Kembali ke tengah</b><br>Setelah memukul, segera ke posisi basis.</p></details><details class="card"><summary>Taktik dasar (3)</summary><p><b>Tunggal</b><br>Gerakkan lawan ke empat sudut.</p><p><b>Ganda menyerang</b><br>Posisi depan-belakang.</p><p><b>Ganda bertahan</b><br>Posisi sejajar kiri-kanan.</p></details></main>
+<main id="t-r" hidden><h2>Level dan program latihan</h2><p>Mulai dari levelmu, naik setahap demi setahap. Setiap smash hebat berawal dari latihan dasar yang diulang.</p><div class="card" data-l="Pemula"><h2>🌱 Pondasi · Pemula</h2><p><i>Bayangkan rally pertamamu yang panjang: kakimu siap, raketmu selalu di depan.</i></p><ul><li>Grip dan sikap siap: 10 menit</li><li>Shadow footwork: 3 × 1 menit</li><li>Servis pendek: 3 × 10</li><li>Pukulan ke dinding: 3 × 20</li><li>Ayunan forehand dan backhand bayangan: 3 × 15</li><li>Timang shuttlecock forehand-backhand: 3 × 30</li><li>Langkah chasse ke samping: 4 × 20 detik</li><li>Underhand lob dengan partner: 3 × 15</li><li>Lompat tali: 3 × 1 menit</li><li>Squat: 3 × 12</li></ul><small>Target naik: Rally 10 pukulan tanpa putus.</small></div><div class="card" data-l="Menengah"><h2>⚡ Kontrol · Menengah</h2><p><i>Bayangkan lawan berlari ke depan dan belakang, sementara kamu mengatur permainan dari tengah.</i></p><ul><li>Footwork 6 titik: 4 × 30 detik</li><li>Lunge ke net: 3 × 10 per sisi</li><li>Multishuttle drop dan lob: 8 menit</li><li>Rally silang: 3 × 5 menit</li><li>Smash dari umpan partner: 3 × 12</li><li>Drive cepat berpasangan: 4 × 1 menit</li><li>Netting silang dan lurus: 3 × 15</li><li>Bertahan dari smash: 3 × 12</li><li>Skipping interval: 5 × 45 detik</li><li>Lunge lompat: 3 × 8 per sisi</li></ul><small>Target naik: Clear sampai garis belakang dan drop jatuh dekat net.</small></div><div class="card" data-l="Mahir"><h2>🔥 Serangan · Mahir</h2><p><i>Bayangkan lompatanmu di poin penentu: tubuh melayang, smash menukik, lapangan bersorak.</i></p><ul><li>Footwork reaktif isyarat acak: 5 × 30 detik</li><li>Jump smash bayangan: 4 × 10</li><li>Multishuttle intensitas tinggi: 3 × 3 menit</li><li>Simulasi game 21 poin: 2 set</li><li>Smash lalu maju ke net: 4 × 8</li><li>Multishuttle bertahan 2 lawan 1: 4 × 2 menit</li><li>Deception di depan net: 3 × 15</li><li>Lompat jongkok: 4 × 8</li><li>Sprint bayangan 6 titik: 6 × 20 detik</li><li>Core: plank 3 × 45 detik</li></ul><small>Target naik: Menyerang dan segera kembali siap di tengah.</small></div><div class="card"><h2>Latihan dasar untuk semua level</h2><ul><li>Shadow footwork: 3 × 1 menit.</li><li>Footwork 6 titik: 4 × 30 detik.</li><li>Shadow smash lengan terentang: 3 × 15.</li><li>Lunge depan dan samping: 3 × 10 per sisi.</li><li>Pemanasan dinamis: 10 menit</li><li>Rotasi bahu dan pergelangan: 2 × 15</li><li>Pendinginan dan peregangan: 10 menit</li></ul></div></main>
+<p><small>Bukan aplikasi resmi PBSI. Hasil analisis hanya perkiraan. Diskusikan dengan pelatihmu.</small></p>
+<main id="t-b"><h2>Berita terbaru</h2><div class="grid"><div class="card"><small>9 Desember 2026</small><h2>PBSI lebih selektif pilih turnamen 2027</h2><p>Jumlah turnamen yang diikuti mungkin tidak terlalu banyak, dengan tuntutan hasil maksimal di tiap penampilan.</p><a href="https://www.antaranews.com/berita/5909703/pbsi-lebih-selektif-kirim-atlet-ke-turnamen-pada-2027" target="_blank" rel="noopener" style="color:var(--gold)">Baca di ANTARA</a></div><div class="card"><small>11 Desember 2026</small><h2>Atlet Pelatnas pulang ke klub</h2><p>PBSI memulangkan atlet untuk evaluasi menyeluruh sebelum musim 2027. Mereka kembali pada Januari.</p><a href="https://www.cnnindonesia.com/olahraga/20261211170806-170-1437803/pbsi-pulangkan-atlet-pelatnas-ke-klub-kembali-lagi-januari-2027" target="_blank" rel="noopener" style="color:var(--gold)">Baca di CNN Indonesia</a></div><div class="card"><small>23 Desember 2026</small><h2>Teknologi ALCS mulai 2027</h2><p>PBSI meminta atlet segera beradaptasi. Malaysia Open, 21–31 Januari 2027, menjadi ajang pertama yang memakainya di World Tour.</p><a href="https://www.jawapos.com/sports/2612230253/teknologi-alcs-diterapkan-mulai-2027-pbsi-minta-atlet-indonesia-segera-beradaptasi?page=all" target="_blank" rel="noopener" style="color:var(--gold)">Baca di Jawa Pos</a></div></div><h2>Agenda</h2><div class="card">Malaysia Open (Super 1000): 21–31 Januari 2027</div><h2>Prestasi</h2><p><small>Dirangkum 28 Desember 2026. Tidak diperbarui otomatis.</small></p><div class="card"><img src="berita1.jpg" alt="Foto berita 1" hidden style="width:100%;border-radius:8px" onload="this.hidden=false;this.nextElementSibling.style.display='none'"><svg viewBox="0 0 320 130" style="width:100%;border-radius:8px" role="img" aria-label="6 Medali Asian Games 2026"><rect width="320" height="130" fill="#14100c"/><circle cx="62" cy="68" r="34" fill="#c9a96a"/><path d="M42 4L62 38L82 4" stroke="#fff" stroke-width="12" fill="none"/><text x="62" y="78" font-size="30" text-anchor="middle" fill="#fff">★</text><text x="120" y="66" font-family="Georgia" font-size="28" fill="#c9a96a">6 Medali</text><text x="120" y="92" font-size="14" fill="#fff">Asian Games 2026</text></svg><small>7 Oktober 2026</small><h2>Enam medali dari Aichi-Nagoya</h2><p>Tim bulu tangkis Indonesia membawa pulang dua emas, satu perak, dan tiga perunggu. PBSI menggelar syukuran di Pelatnas Cipayung, dan Ketua Umum Fadil Imran meminta capaian ini menjadi standar baru.</p><a href="https://www.antaranews.com/berita/5774724/pbsi-enam-medali-bulu-tangkis-lahir-dari-kerja-seluruh-tim" target="_blank" rel="noopener" style="color:var(--gold)">Baca di ANTARA</a></div><div class="card"><img src="berita2.jpg" alt="Foto berita 2" hidden style="width:100%;border-radius:8px" onload="this.hidden=false;this.nextElementSibling.style.display='none'"><svg viewBox="0 0 320 130" style="width:100%;border-radius:8px" role="img" aria-label="Emas Ganda putra"><rect width="320" height="130" fill="#14100c"/><circle cx="62" cy="68" r="34" fill="#c9a96a"/><path d="M42 4L62 38L82 4" stroke="#fff" stroke-width="12" fill="none"/><text x="62" y="78" font-size="30" text-anchor="middle" fill="#fff">★</text><text x="120" y="66" font-family="Georgia" font-size="28" fill="#c9a96a">Emas</text><text x="120" y="92" font-size="14" fill="#fff">Ganda putra</text></svg><small>Asian Games 2026</small><h2>Leo/Daniel naik podium tertinggi</h2><p>Pasangan Leo Rolly Carnando dan Daniel Marthin menyumbang medali emas dari nomor ganda putra.</p><a href="https://www.antaranews.com/tag/asian-games-2026" target="_blank" rel="noopener" style="color:var(--gold)">Baca di ANTARA</a></div></main>
+<footer><button id="install">Pasang aplikasi</button> <button id="share">Bagikan</button></footer>
+<script type="module">
+const LIB="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const MODELS=["pose_landmarker_lite.task","https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"];
+const $=id=>document.getElementById(id), say=t=>$("status").textContent=t;
+const view=$("view"), ctx=view.getContext("2d"), video=$("vid");
+const HP=matchMedia("(pointer:coarse)").matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NOTES={
+"Kuda-kuda":["Lututmu cukup menekuk, siap bergerak ke segala arah.","Tekukan lutut sudah ada, tetapi bisa lebih rendah saat bersiap.","Kamu cenderung terlalu tegak. Tekuk lutut lebih dalam agar langkah pertama cepat."],
+"Keseimbangan":["Badanmu tegak dan stabil.","Cukup stabil, tetapi sesekali condong saat bergerak.","Badanmu sering condong. Jaga dada tegak dan lebarkan langkah akhir."],
+"Footwork":["Perpindahan posisimu aktif.","Perpindahan cukup baik, tetapi belum merata.","Gerak kaki masih sedikit. Perbanyak langkah ke empat sudut."],
+"Pukulan overhead":["Lengan terentang baik, ayunan efisien.","Cukup baik, tetapi lengan belum sepenuhnya terentang.","Siku terlalu menekuk. Pukul di titik setinggi mungkin."]};
+const PLANS={
+Pemula:["Grip dan sikap siap, shadow footwork 3 × 1 menit.","Langkah ke 4 sudut, lalu pukulan overhead ke dinding 3 × 20.","Servis pendek 3 × 10 dan netting dasar bersama partner.","Rally santai 10 menit, fokus kembali ke tengah."],
+Menengah:["Footwork 6 titik 4 × 30 detik dan lunge net 3 × 10 per sisi.","Multishuttle drop dan lob 8 menit dengan ayunan penuh.","Rally silang 3 × 5 menit, variasikan clear dan drop.","Game 11 poin dengan satu target teknik."],
+Mahir:["Footwork reaktif dengan isyarat acak 5 × 30 detik.","Multishuttle intensitas tinggi 3 × 3 menit.","Pola serang-bertahan bersama partner 4 × 5 menit.","Simulasi game dengan tekanan skor, evaluasi kelemahan."]};
+// thumbnail dibuat kecil supaya memori HP tidak habis
+const thumb=()=>{const c=document.createElement("canvas");c.width=160;c.height=Math.round(160*view.height/view.width);c.getContext("2d").drawImage(view,0,0,c.width,c.height);$("frames").append(c)};
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+const ok=p=>p&&(p.visibility??1)>=.5;
+const angle=(a,b,c)=>{const d=Math.abs(Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(a.y-b.y,a.x-b.x))*180/Math.PI;return d>180?360-d:d};
+let model, lib;
+async function loadModel(){
+  if(model)return model;
+  lib=await import(LIB+"/vision_bundle.mjs");
+  const fs=await lib.FilesetResolver.forVisionTasks(LIB+"/wasm");
+  for(const url of MODELS) try{
+    // unduh dulu dan cek, supaya file lokal yang tidak ada tidak merusak pemuatan
+    const r=await fetch(url);if(!r.ok)continue;
+    const buf=new Uint8Array(await r.arrayBuffer());if(buf.length<1e6)continue;
+    return model=await lib.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf},runningMode:"IMAGE",numPoses:1});
+  }catch(e){console.warn(e)}
+  throw new Error("Model pose tidak bisa dimuat. Periksa internet.");
+}
+const kecil=document.createElement("canvas");
+const potret=()=>{kecil.width=240;kecil.height=Math.round(240*view.height/view.width);kecil.getContext("2d").drawImage(view,0,0,kecil.width,kecil.height);return kecil.toDataURL("image/jpeg",.7)};
+function read(source,w,h,t){
+  if(view.width!==w||view.height!==h){view.width=w;view.height=h}
+  ctx.drawImage(source,0,0,w,h);
+  const found=model.detect(view).landmarks[0];
+  if(!found)return null;
+  const p=found.map(q=>({x:q.x*w,y:q.y*h,visibility:q.visibility}));
+  ctx.strokeStyle="#f59e0b";ctx.fillStyle="#f43f5e";ctx.lineWidth=w/200;
+  for(const c of lib.PoseLandmarker.POSE_CONNECTIONS){const a=p[c.start],b=p[c.end];if(ok(a)&&ok(b)){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+  p.filter(ok).forEach(q=>ctx.fillRect(q.x-2,q.y-2,4,4));
+  if(![11,12,23,24].every(i=>ok(p[i])))return null;
+  const sh=mid(p[11],p[12]),hip=mid(p[23],p[24]),torso=dist(sh,hip)||1;
+  const knees=[[23,25,27],[24,26,28]].filter(k=>k.every(i=>ok(p[i]))).map(([a,b,c])=>angle(p[a],p[b],p[c]));
+  const over=[[11,13,15],[12,14,16]].filter(k=>k.every(i=>ok(p[i]))&&ok(p[0])&&p[k[2]].y<p[0].y-.15*torso).map(([a,b,c])=>angle(p[a],p[b],p[c]));
+  return{t,hip,torso,img:potret(),knee:knees.length?Math.min(...knees):null,
+    lean:Math.abs(Math.atan2(sh.x-hip.x,hip.y-sh.y))*180/Math.PI,
+    elbow:over.length?Math.max(...over):null,
+    arm:[[11,13,15],[12,14,16]].map(k=>k.every(i=>ok(p[i]))?angle(p[k[0]],p[k[1]],p[k[2]]):null),
+    up:[15,16].map(i=>ok(p[i])&&ok(p[0])&&p[i].y<p[0].y),
+    hands:[15,16].map(i=>ok(p[i])?{x:p[i].x-hip.x,y:p[i].y-hip.y}:null)};
+}
+function report(list){
+  const ms=list.filter(Boolean);
+  if(ms.length<6)return say("Pose jarang terbaca. Pastikan seluruh tubuh satu pemain terlihat dan kamera diam.");
+  const size=avg(ms.map(m=>m.torso)),steps=[];
+  let swings=0,last=-1,top=0;const ev=[];
+  for(let i=1;i<list.length;i++){
+    const m=list[i],q=list[i-1];if(!m||!q)continue;
+    const dt=m.t-q.t;if(dt<=0||dt>.6)continue;
+    steps.push(dist(m.hip,q.hip)/size/dt);
+    const v=Math.max(0,...m.hands.map((h,k)=>h&&q.hands[k]?dist(h,q.hands[k])/size/dt:0));
+    top=Math.max(top,v);
+    if(v>4){
+      const sp=m.hands.map((h,k)=>h&&q.hands[k]?dist(h,q.hands[k])/size/dt:0),k=sp[1]>sp[0]?1:0;
+      if(m.t-last>.5){swings++;ev.push({m,v,k})}else if(v>ev[ev.length-1].v)ev[ev.length-1]={m,v,k};
+      last=m.t}
+  }
+  const knee=avg(ms.map(m=>m.knee).filter(v=>v!=null)),lean=avg(ms.map(m=>m.lean)),elbow=avg(ms.map(m=>m.elbow).filter(v=>v!=null)),step=avg(steps)??0;
+  const grade=(v,l)=>5-l.filter(x=>v>x).length;
+  const rows=[];
+  if(knee!=null)rows.push(["Kuda-kuda",grade(knee,[135,150,162,172]),`Sudut lutut ${Math.round(knee)}°.`,"Shadow footwork dengan lutut ditekuk, 3 × 1 menit."]);
+  rows.push(["Keseimbangan",grade(lean,[8,13,19,26]),`Badan condong ${Math.round(lean)}°.`,"Lunge depan dan samping, tahan 2 detik, 3 × 10 per sisi."]);
+  rows.push(["Footwork",step>=.8?5:step>=.5?4:step>=.25?3:2,`Perpindahan ${step.toFixed(2)} panjang badan/detik.`,"Footwork 6 titik, 4 × 30 detik."]);
+  if(elbow!=null)rows.push(["Pukulan overhead",elbow>=155?5:elbow>=140?4:elbow>=120?3:2,`Sudut siku ${Math.round(elbow)}°.`,"Shadow smash dengan lengan terentang, 3 × 15."]);
+  const mean=avg(rows.map(r=>r[1])),weak=[...rows].sort((a,b)=>a[1]-b[1])[0];
+  const level=mean<2.6?"Pemula":mean<3.8?"Menengah":"Mahir";
+  let hCm=170;try{hCm=parseFloat(localStorage.getItem("smash-height"))||170}catch{}
+  const smashKmh=top*(hCm/100)*0.30*3.6*2.2;
+  const gerak=ev.map((e,i)=>{
+    const {m,k}=e,w=ms.filter(x=>Math.abs(x.t-m.t)<=.4);
+    const siku=w.map(x=>x.arm[k]).filter(v=>v!=null),lutut=w.map(x=>x.knee).filter(v=>v!=null);
+    const atas=w.some(x=>x.up[k]),h=m.hands[k];
+    const jenis=atas?"Pukulan atas (overhead)":h&&h.y>0?"Pukulan bawah":"Pukulan samping/drive";
+    const a=siku.length?Math.round(Math.max(...siku)):null,l=lutut.length?Math.round(Math.min(...lutut)):null;
+    const c=[];
+    if(atas&&a!=null)c.push(a>=150?"Lengan terentang baik.":"Luruskan lengan lebih tinggi saat kontak.");
+    if(l!=null)c.push(l<=150?"Lutut sudah menekuk.":"Tekuk lutut lebih dalam.");
+    if(m.lean>20)c.push("Badan terlalu condong.");
+    return `<li data-d="${m.t}"><img src="${m.img}" alt="Gerakan ${i+1}" style="display:block;width:100%;max-width:240px;border-radius:8px;margin-bottom:6px"><b>${i+1}. ${jenis}</b> · detik ${m.t.toFixed(1)}<br>Siku ${a??"-"}° · Lutut ${l??"-"}° · Condong ${Math.round(m.lean)}°<br>${c.join(" ")}</li>`;
+  }).join("");
+  $("res").innerHTML=`<h2>Level: ${level} (${mean.toFixed(1)}/5)</h2>`+rows.map(r=>`<p><b>${r[0]} ${r[1]}/5</b><br><meter max="5" value="${r[1]}"></meter><br>${r[2]} ${NOTES[r[0]][r[1]>=4?0:r[1]>=3?1:2]}</p>`).join("")+
+   `<p>Sekitar ${swings} ayunan cepat. Kecepatan tangan tertinggi ${top.toFixed(1)} panjang badan/detik.</p><h3>Hasil per gerakan</h3>${gerak?`<ul style="list-style:none;padding:0">${gerak}</ul><p><small>Ketuk gerakan untuk melompat ke detiknya (hanya video dari file). Jenis pukulan hanya perkiraan dari posisi tangan.</small></p>`:"<p>Belum ada ayunan cepat yang terdeteksi.</p>"}<h3>Estimasi kecepatan smash</h3><p><b>~${Math.round(smashKmh)} km/jam</b> <small>(sangat kasar, dari kecepatan tangan; tinggi badan ${hCm} cm)</small></p><h3>Latihan prioritas: ${weak[0]}</h3><p>${weak[3]}</p><h3>Program 4 minggu (${level})</h3><ol>${PLANS[level].map(x=>`<li>${x}</li>`).join("")}</ol><p><small>Setiap nomor adalah satu minggu. Perkiraan dari sudut tubuh, bukan penilaian pelatih. Terbaca ${Math.round(ms.length/list.length*100)}% frame.</small></p>`;
+  $("copy").hidden=$("wa").hidden=false;save(level);say("Selesai.");
+}
+let busy=false;
+$("res").onclick=e=>{const li=e.target.closest("[data-d]");if(li&&!video.hidden){video.currentTime=+li.dataset.d;video.scrollIntoView({block:"center"})}};
+const clear=()=>{$("res").textContent=$("frames").textContent="";$("copy").hidden=$("wa").hidden=true};
+function mark(l){for(const c of document.querySelectorAll("[data-l]"))c.style.borderColor=c.dataset.l===l?"var(--gold)":""}
+function save(l){try{localStorage.setItem("smash-level",l)}catch{}mark(l)}
+try{mark(localStorage.getItem("smash-level"))}catch{}
+for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{for(const x of document.querySelectorAll("nav button")){x.classList.toggle("on",x===b);$("t-"+x.dataset.t).hidden=x!==b}};
+// perbaiki teks medali yang warnanya sama dengan latar
+for(const r of document.querySelectorAll("#t-b svg rect"))r.setAttribute("fill","#14100c");
+
+function use(src){
+  if(busy)return say("Tunggu analisis selesai dulu.");
+  if(src.startsWith("blob:"))video.removeAttribute("crossorigin");else video.crossOrigin="anonymous";
+  $("go").disabled=true;video.preload="auto";video.src=src;video.hidden=false;say("Memuat video…");video.load();
+}
+video.onloadedmetadata=()=>{$("go").disabled=false;say("Video siap dianalisis.")};
+video.onerror=()=>say("Video tidak bisa dibuka. Coba format MP4 (H.264) atau pilih file lain.");
+$("file").onchange=e=>{const f=e.target.files[0];if(f)use(URL.createObjectURL(f));e.target.value=""};
+$("load").onclick=()=>{
+  if(busy)return say("Tunggu analisis selesai dulu.");
+  const u=$("url").value.trim()
+    .replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//,"https://raw.githubusercontent.com/$1/")
+    .replace(/^https:\/\/(www\.)?dropbox\.com\//,"https://dl.dropboxusercontent.com/");
+  if(!/^https:\/\//.test(u))return say("Tempel link yang diawali https://");
+  const id=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
+  if(id){
+    $("yt").innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    $("ytbox").hidden=false;video.hidden=true;$("go").disabled=true;
+    const bisa=!HP&&!!navigator.mediaDevices?.getDisplayMedia;$("ytgo").hidden=!bisa;
+    return say(bisa?"Video YouTube siap. Tekan tombol analisis di bawah.":"YouTube tidak bisa dianalisis di HP. Pilih file video dari galeri.");
+  }
+  if(/instagram|tiktok|facebook|drive\.google/.test(u))return say("Link ini tidak bisa dibaca browser. Unduh videonya lalu pilih filenya.");
+  use(u);
+};
+
+function seek(t){
+  return new Promise((res,rej)=>{
+    if(Math.abs(video.currentTime-t)<.001&&video.readyState>=2)return res();
+    const timer=setTimeout(()=>rej(new Error("video terlalu berat atau tidak bisa dibaca")),20000);
+    video.onseeked=()=>{clearTimeout(timer);res()};video.currentTime=t;
+  });
+}
+$("go").onclick=async()=>{
+  if(busy)return say("Tunggu analisis lain selesai.");
+  busy=true;$("go").disabled=true;
+  try{
+    // HP (terutama iPhone) perlu video diputar sekali saat tombol ditekan agar frame bisa dibaca
+    video.muted=true;await video.play().catch(()=>{});video.pause();
+    say("Memuat model…");await loadModel();clear();view.hidden=false;
+    let d=video.duration;
+    if(!isFinite(d)){await seek(1e7);d=isFinite(video.duration)?video.duration:video.currentTime;await seek(0)}
+    if(!video.videoWidth||!d)throw new Error("format video tidak didukung HP ini. Ubah ke MP4 (H.264)");
+    const span=Math.min(d,60); // maksimal 60 detik pertama
+    const n=Math.round(Math.min(HP?240:480,Math.max(24,span*8))),list=[];
+    const w=HP?480:640,h=Math.round(w*video.videoHeight/video.videoWidth);
+    for(let i=0;i<n;i++){
+      await seek(span*(i+.5)/n);await sleep(30);
+      list.push(read(video,w,h,video.currentTime));if(i%Math.ceil(n/24)===0)thumb();say(`Menganalisis ${i+1}/${n}`);
+    }
+    report(list);
+  }catch(e){say("Gagal: "+e.message)}
+  busy=false;$("go").disabled=false;
+};
+const drop=$("drop");
+drop.ondragover=e=>e.preventDefault();
+drop.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];f?.type.startsWith("video/")?use(URL.createObjectURL(f)):say("File harus berupa video.")};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("res").innerText);say("Teks disalin.")}catch{say("Gagal menyalin.")}};
+$("enter").onclick=()=>$("intro").hidden=true;
+let tab=null;
+$("ytgo").onclick=async()=>{
+  if(tab){tab.getTracks().forEach(t=>t.stop());tab=null;return}
+  if(busy)return;
+  if(!navigator.mediaDevices?.getDisplayMedia)return say("HP tidak mendukung analisis YouTube. Pakai laptop, atau pilih file video milikmu.");
+  busy=true;
+  try{
+    tab=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false,preferCurrentTab:true});
+    if(tab.getVideoTracks()[0].getSettings().displaySurface!=="browser")throw new Error("pilih tab ini, bukan layar atau jendela");
+    say("Memuat model…");await loadModel();
+    const v=document.createElement("video");v.muted=true;v.srcObject=tab;await v.play();
+    clear();view.hidden=false;$("ytgo").textContent="Selesai dan lihat hasil";
+    document.body.classList.add("rekam");
+    const crop=document.createElement("canvas"),list=[],start=performance.now();
+    crop.width=640;
+    while(tab&&tab.active&&list.length<3000){
+      const r=$("yt").firstChild.getBoundingClientRect(),k=v.videoWidth/innerWidth;
+      const th=Math.round(640*r.height/r.width);if(crop.height!==th)crop.height=th;
+      crop.getContext("2d").drawImage(v,r.left*k,r.top*k,r.width*k,r.height*k,0,0,640,th);
+      list.push(read(crop,640,th,(performance.now()-start)/1000));
+      {const m=list[list.length-1];if(m&&$("frames").children.length<24&&m.t>=$("frames").children.length*2)thumb()}
+      $("ytgo").textContent=`Selesai dan lihat hasil (${Math.floor((performance.now()-start)/1000)} dtk, pose terbaca ${list.filter(Boolean).length})`;
+      await sleep(80);
+    }
+    report(list);
+  }catch(e){say("Analisis YouTube gagal: "+e.message)}
+  tab?.getTracks().forEach(t=>t.stop());tab=null;busy=false;$("ytgo").textContent="Analisis video YouTube";
+  if(document.body.classList.contains("rekam")){document.body.classList.remove("rekam");$("status").scrollIntoView({block:"center"})}
+};
+$("wa").onclick=()=>open("https://wa.me/?text="+encodeURIComponent("Hasil SMASH\n"+$("res").innerText.slice(0,1500)),"_blank");
+let ask;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
+$("install").onclick=()=>ask?ask.prompt():say("Buka menu browser, pilih Instal aplikasi atau Tambahkan ke layar utama.");
+$("share").onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:"SMASH",url});else{await navigator.clipboard.writeText(url);say("Link disalin.")}}catch{}};
+navigator.serviceWorker?.register("sw.js").catch(console.warn);
+const q=new URLSearchParams(location.search).get("video");if(q){$("url").value=q;$("load").click()}
+</script>
+</body></html>
