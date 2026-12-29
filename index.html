@@ -96,14 +96,13 @@ body.rekam{overflow:hidden}
 <div id="intro"><h1>SMASH</h1><p>Analisis teknik badminton dari gerak tubuhmu.</p><button id="enter">Mulai</button></div>
 <nav><b>SMASH</b><button data-t="b" class="on">Beranda</button><button data-t="a">Analisis</button><button data-t="r">Latihan</button><button data-t="k">Teknik</button></nav>
 <header><h1>SMASH</h1><p>Analisis gerak badminton. Video tidak dikirim ke server.</p></header>
-<main id="t-a" hidden><details class="card"><summary>Cara merekam agar hasil akurat</summary><ul><li>Satu pemain, seluruh badan terlihat.</li><li>HP diam, setinggi pinggang, dari samping atau serong depan.</li><li>Tempat terang, durasi 20–40 detik.</li></ul></details><p><button id="cam">Mulai kamera</button> <button id="stop" disabled>Hentikan kamera</button></p>
-<div class="card"><h2>Video dari perangkat atau link</h2>
+<main id="t-a" hidden><details class="card"><summary>Cara merekam agar hasil akurat</summary><ul><li>Satu pemain, seluruh badan terlihat.</li><li>HP diam, setinggi pinggang, dari samping atau serong depan.</li><li>Tempat terang, durasi 20–40 detik.</li></ul></details><div class="card"><h2>Video dari perangkat atau link</h2>
 <div id="drop">Seret video ke sini, atau pilih:<br><input type="file" id="file" accept="video/*"></div>
 <input type="url" id="url" placeholder="Link YouTube atau file video (.mp4)">
 <button id="load">Muat link</button> <button id="go" disabled>Analisis video</button>
 </div>
 <p id="status" role="status"></p>
-<div id="ytbox" class="card" hidden><div id="yt"></div><button id="ytgo">Analisis video YouTube</button><p><small>Khusus Chrome atau Edge di laptop. Saat diminta, pilih <b>tab ini</b>. Putar videonya, lalu tekan tombol lagi untuk selesai. Jangan menggulir halaman selama analisis.</small></p></div>
+<div id="ytbox" class="card" hidden><div id="yt"></div><button id="ytgo">Analisis video YouTube</button><p><small>Khusus Chrome atau Edge di laptop. Saat diminta, pilih <b>tab ini</b>. Putar videonya, lalu tekan tombol lagi untuk selesai.</small></p></div>
 <canvas id="view" hidden></canvas><video id="vid" controls playsinline muted hidden></video>
 <div id="frames"></div><section id="res"></section>
 <button id="copy" hidden>Salin teks</button> <button id="wa" hidden>Kirim ke WhatsApp</button>
@@ -223,30 +222,6 @@ for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{for(const 
 // perbaiki teks medali yang warnanya sama dengan latar
 for(const r of document.querySelectorAll("#t-b svg rect"))r.setAttribute("fill","#14100c");
 
-let stream=null;
-$("stop").onclick=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null};
-$("cam").onclick=async()=>{
-  if(busy)return say("Tunggu analisis lain selesai.");
-  busy=true;$("cam").disabled=true;
-  try{
-    if(!navigator.mediaDevices?.getUserMedia)throw new Error("buka lewat https di Chrome atau Safari, bukan dari dalam WhatsApp/Instagram");
-    say("Menyiapkan kamera…");
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:640}},audio:false});
-    const v=document.createElement("video");v.muted=v.playsInline=true;v.setAttribute("playsinline","");v.srcObject=stream;await v.play();
-    say("Memuat model…");await loadModel();
-    while(stream&&!v.videoWidth)await sleep(100);
-    clear();view.hidden=false;video.hidden=true;$("stop").disabled=false;
-    const list=[],start=performance.now();
-    while(stream&&list.length<3000){
-      const m=read(v,v.videoWidth,v.videoHeight,(performance.now()-start)/1000);list.push(m);
-      say(m?.knee!=null?`Merekam. Sudut lutut ${Math.round(m.knee)}°`:"Mundur sampai seluruh tubuh terlihat");
-      await sleep(60);
-    }
-    report(list);
-  }catch(e){say("Kamera gagal: "+e.message)}
-  stream?.getTracks().forEach(t=>t.stop());stream=null;busy=false;$("cam").disabled=false;$("stop").disabled=true;
-};
-
 function use(src){
   if(busy)return say("Tunggu analisis selesai dulu.");
   if(src.startsWith("blob:"))video.removeAttribute("crossorigin");else video.crossOrigin="anonymous";
@@ -325,7 +300,6 @@ $("ytgo").onclick=async()=>{
       const th=Math.round(640*r.height/r.width);if(crop.height!==th)crop.height=th;
       crop.getContext("2d").drawImage(v,r.left*k,r.top*k,r.width*k,r.height*k,0,0,640,th);
       list.push(read(crop,640,th,(performance.now()-start)/1000));
-      // satu gambar tiap 2 detik selama pose terbaca, paling banyak 24
       {const m=list[list.length-1];if(m&&$("frames").children.length<24&&m.t>=$("frames").children.length*2)thumb()}
       $("ytgo").textContent=`Selesai dan lihat hasil (${Math.floor((performance.now()-start)/1000)} dtk, pose terbaca ${list.filter(Boolean).length})`;
       await sleep(80);
