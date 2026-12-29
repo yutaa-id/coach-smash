@@ -87,6 +87,10 @@ a{color:var(--gold)}
 #speedbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #speedbox label{flex:1 1 160px;color:var(--mut);font-size:.9rem}
 #speedbox input{width:110px;flex:0 0 auto}
+body.rekam{overflow:hidden}
+.rekam #yt{position:fixed;top:0;left:0;right:0;bottom:72px;z-index:20;background:#000}
+.rekam #yt iframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.rekam #ytgo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%)!important;z-index:21;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="intro"><h1>SMASH</h1><p>Analisis teknik badminton dari gerak tubuhmu.</p><button id="enter">Mulai</button></div>
@@ -293,19 +297,21 @@ $("ytgo").onclick=async()=>{
     say("Memuat model…");await loadModel();
     const v=document.createElement("video");v.muted=true;v.srcObject=tab;await v.play();
     clear();view.hidden=false;$("ytgo").textContent="Selesai dan lihat hasil";
-    $("ytbox").scrollIntoView();
+    document.body.classList.add("rekam");
     const crop=document.createElement("canvas"),list=[],start=performance.now();
-    crop.width=640;crop.height=360;
+    crop.width=640;
     while(tab&&tab.active&&list.length<3000){
       const r=$("yt").firstChild.getBoundingClientRect(),k=v.videoWidth/innerWidth;
-      crop.getContext("2d").drawImage(v,r.left*k,r.top*k,r.width*k,r.height*k,0,0,640,360);
-      list.push(read(crop,640,360,(performance.now()-start)/1000));
-      say(`Menganalisis ${Math.floor((performance.now()-start)/1000)} detik`);
+      const th=Math.round(640*r.height/r.width);if(crop.height!==th)crop.height=th;
+      crop.getContext("2d").drawImage(v,r.left*k,r.top*k,r.width*k,r.height*k,0,0,640,th);
+      list.push(read(crop,640,th,(performance.now()-start)/1000));
+      $("ytgo").textContent=`Selesai dan lihat hasil (${Math.floor((performance.now()-start)/1000)} dtk, pose terbaca ${list.filter(Boolean).length})`;
       await sleep(80);
     }
     report(list);
   }catch(e){say("Analisis YouTube gagal: "+e.message)}
   tab?.getTracks().forEach(t=>t.stop());tab=null;busy=false;$("ytgo").textContent="Analisis video YouTube";
+  if(document.body.classList.contains("rekam")){document.body.classList.remove("rekam");$("status").scrollIntoView({block:"center"})}
 };
 $("wa").onclick=()=>open("https://wa.me/?text="+encodeURIComponent("Hasil SMASH\n"+$("res").innerText.slice(0,1500)),"_blank");
 let ask;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
