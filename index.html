@@ -93,6 +93,7 @@ body.rekam{overflow:hidden}
 .rekam::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72px;background:#14100c;z-index:20}
 .rekam #yt iframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
 .rekam #ytgo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%)!important;z-index:21;margin:0}
+#frames canvas,#res li img{cursor:zoom-in}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="intro"><h1>SMASH</h1><p>Analisis teknik badminton dari gerak tubuhmu.</p><button id="enter">Mulai</button></div>
@@ -131,7 +132,7 @@ Pemula:["Grip dan sikap siap, shadow footwork 3 × 1 menit.","Langkah ke 4 sudut
 Menengah:["Footwork 6 titik 4 × 30 detik dan lunge net 3 × 10 per sisi.","Multishuttle drop dan lob 8 menit dengan ayunan penuh.","Rally silang 3 × 5 menit, variasikan clear dan drop.","Game 11 poin dengan satu target teknik."],
 Mahir:["Footwork reaktif dengan isyarat acak 5 × 30 detik.","Multishuttle intensitas tinggi 3 × 3 menit.","Pola serang-bertahan bersama partner 4 × 5 menit.","Simulasi game dengan tekanan skor, evaluasi kelemahan."]};
 // thumbnail dibuat kecil supaya memori HP tidak habis
-const thumb=()=>{const c=document.createElement("canvas");c.width=160;c.height=Math.round(160*view.height/view.width);c.getContext("2d").drawImage(view,0,0,c.width,c.height);$("frames").append(c)};
+const thumb=()=>{const c=document.createElement("canvas");c.width=400;c.height=Math.round(400*view.height/view.width);c.getContext("2d").drawImage(view,0,0,c.width,c.height);$("frames").append(c)};
 const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 const ok=p=>p&&(p.visibility??1)>=.5;
@@ -150,7 +151,7 @@ async function loadModel(){
   throw new Error("Model pose tidak bisa dimuat. Periksa internet.");
 }
 const kecil=document.createElement("canvas");
-const potret=()=>{kecil.width=240;kecil.height=Math.round(240*view.height/view.width);kecil.getContext("2d").drawImage(view,0,0,kecil.width,kecil.height);return kecil.toDataURL("image/jpeg",.7)};
+const potret=()=>{kecil.width=400;kecil.height=Math.round(400*view.height/view.width);kecil.getContext("2d").drawImage(view,0,0,kecil.width,kecil.height);return kecil.toDataURL("image/jpeg",.7)};
 function read(source,w,h,t){
   if(view.width!==w||view.height!==h){view.width=w;view.height=h}
   ctx.drawImage(source,0,0,w,h);
@@ -215,7 +216,7 @@ function report(list){
   $("copy").hidden=$("wa").hidden=false;save(level);say("Selesai.");
 }
 let busy=false;
-$("res").onclick=e=>{const li=e.target.closest("[data-d]");if(li&&!video.hidden){video.currentTime=+li.dataset.d;video.scrollIntoView({block:"center"})}};
+$("res").onclick=e=>{if(e.target.tagName==="IMG")return;const li=e.target.closest("[data-d]");if(li&&!video.hidden){video.currentTime=+li.dataset.d;video.scrollIntoView({block:"center"})}};
 const clear=()=>{$("res").textContent=$("frames").textContent="";$("copy").hidden=$("wa").hidden=true};
 function mark(l){for(const c of document.querySelectorAll("[data-l]"))c.style.borderColor=c.dataset.l===l?"var(--gold)":""}
 function save(l){try{localStorage.setItem("smash-level",l)}catch{}mark(l)}
@@ -311,6 +312,16 @@ $("ytgo").onclick=async()=>{
   tab?.getTracks().forEach(t=>t.stop());tab=null;busy=false;$("ytgo").textContent="Analisis video YouTube";
   if(document.body.classList.contains("rekam")){document.body.classList.remove("rekam");$("status").scrollIntoView({block:"center"})}
 };
+const besar=document.createElement("div"),foto=new Image();
+besar.style.cssText="position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(0,0,0,.92);cursor:zoom-out";
+foto.style.cssText="width:96vw;height:92vh;object-fit:contain";foto.alt="Gambar diperbesar";
+besar.append(foto);document.body.append(besar);
+besar.onclick=()=>besar.style.display="none";
+addEventListener("keydown",e=>{if(e.key==="Escape")besar.click()});
+document.addEventListener("click",e=>{
+  const g=e.target.closest("#frames canvas, #res li img");if(!g)return;
+  foto.src=g.tagName==="IMG"?g.src:g.toDataURL("image/jpeg",.9);besar.style.display="grid";
+});
 $("wa").onclick=()=>open("https://wa.me/?text="+encodeURIComponent("Hasil SMASH\n"+$("res").innerText.slice(0,1500)),"_blank");
 let ask;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
 $("install").onclick=()=>ask?ask.prompt():say("Buka menu browser, pilih Instal aplikasi atau Tambahkan ke layar utama.");
